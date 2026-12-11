@@ -61,7 +61,7 @@ simples, e o gradiente boosting não abre vantagem relevante. A regressão
 logística entrega coeficientes e odds ratios em troca de nada mensurável neste
 recorte.
 
-## O que a resolução de referência faz e este projeto acrescenta
+## O que a [resolução de referência](https://github.com/rocketseat-education/Desenvolvimento-de-IA/tree/HEAD/ia-para-produtos-desafio-regressao-logistica) faz e este projeto acrescenta
 
 | Item | Referência | Este projeto |
 | --- | --- | --- |
