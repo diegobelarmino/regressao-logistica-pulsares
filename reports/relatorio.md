@@ -49,18 +49,18 @@ A auditoria de duplicatas encontrou 0 linhas idênticas e 0 pares de features re
 
 O desbalanceamento é o primeiro fato do projeto. A acurácia de uma regra que nunca acusa é 90,84%; qualquer modelo precisa ser julgado por sensibilidade e precisão, e por PR-AUC, que é mais informativa que ROC-AUC quando a classe positiva é rara.
 
-| Variável | Média sem | Média com | Desvio sem | Desvio com | Diferença |
-| --- | --- | --- | --- | --- | --- |
-| média do perfil integrado | 116,563 | 56,691 | 17,476 | 30,008 | -51,4% |
-| desvio do perfil integrado | 47,340 | 38,711 | 6,183 | 8,034 | -18,2% |
-| curtose do perfil integrado | 0,210 | 3,131 | 0,335 | 1,873 | +1387,7% |
-| assimetria do perfil integrado | 0,381 | 15,554 | 1,028 | 13,997 | +3984,0% |
-| média da curva DM-SNR | 8,863 | 49,826 | 24,411 | 45,288 | +462,2% |
-| desvio da curva DM-SNR | 23,288 | 56,469 | 16,651 | 19,731 | +142,5% |
-| curtose da curva DM-SNR | 8,863 | 2,757 | 4,239 | 3,106 | -68,9% |
-| assimetria da curva DM-SNR | 113,620 | 17,932 | 106,722 | 50,896 | -84,2% |
+| Variável | Média sem | Média com | Desvio sem | Desvio com | Diferença | d de Cohen |
+| --- | --- | --- | --- | --- | --- | --- |
+| média do perfil integrado | 116,563 | 56,691 | 17,476 | 30,008 | -51,4% | -3,16 |
+| desvio do perfil integrado | 47,340 | 38,711 | 6,183 | 8,034 | -18,2% | -1,35 |
+| curtose do perfil integrado | 0,210 | 3,131 | 0,335 | 1,873 | +1387,7% | 4,49 |
+| assimetria do perfil integrado | 0,381 | 15,554 | 1,028 | 13,997 | +3984,0% | 3,49 |
+| média da curva DM-SNR | 8,863 | 49,826 | 24,411 | 45,288 | +462,2% | 1,52 |
+| desvio da curva DM-SNR | 23,288 | 56,469 | 16,651 | 19,731 | +142,5% | 1,96 |
+| curtose da curva DM-SNR | 8,863 | 2,757 | 4,239 | 3,106 | -68,9% | -1,47 |
+| assimetria da curva DM-SNR | 113,620 | 17,932 | 106,722 | 50,896 | -84,2% | -0,93 |
 
-As distribuições têm caudas longas: a assimetria do perfil chega a valores altos e a média da curva DM-SNR é muito assimétrica. Isso motiva a transformação Yeo-Johnson antes da regressão, em vez de usar as variáveis cruas.
+As distribuições têm caudas longas: a assimetria do perfil chega a valores altos e a média da curva DM-SNR é muito assimétrica. Isso motiva a transformação Yeo-Johnson antes da regressão, em vez de usar as variáveis cruas. Com 17.898 linhas, qualquer teste de hipótese rejeita a igualdade; por isso a tabela traz o **d de Cohen**, que mede a magnitude da diferença, não só a significância.
 
 | Variável | Correlação com o alvo |
 | --- | --- |
@@ -126,6 +126,18 @@ Remover uma variável por vez mostra quanto cada atributo sustenta o modelo. A c
 | desvio da curva DM-SNR | 0,977 | -0,002 | 0,927 | -0,004 |
 | curtose da curva DM-SNR | 0,979 | +0,000 | 0,930 | -0,000 |
 | assimetria da curva DM-SNR | 0,979 | +0,000 | 0,930 | -0,000 |
+
+### Modelo parcimonioso
+
+A pergunta prática é quantas variáveis valem o custo de medir. A tabela mostra que quatro features reproduzem o modelo completo; uma única variável já chega perto. O modelo entregue mantém as oito para respeitar o enunciado e evitar seleção post-hoc, mas a alternativa parcimoniosa é registrada.
+
+| Conjunto | Features | ROC-AUC | Δ ROC-AUC | PR-AUC | Δ PR-AUC | Brier |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1: curtose do perfil | 1 | 0,972 | -0,0070 | 0,908 | -0,0224 | 0,020 |
+| 2: + desvio da curva DM-SNR | 2 | 0,977 | -0,0020 | 0,923 | -0,0070 | 0,018 |
+| 3: + média do perfil | 3 | 0,977 | -0,0018 | 0,926 | -0,0042 | 0,017 |
+| 4: + curtose da curva DM-SNR | 4 | 0,979 | +0,0001 | 0,930 | -0,0001 | 0,017 |
+| 8: todas as variáveis | 8 | 0,979 | +0,0000 | 0,930 | +0,0000 | 0,017 |
 
 ## 5. Avaliação
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 
 from .dados import ALVO, FEATURES
@@ -21,11 +22,14 @@ def balanceamento(base: pd.DataFrame) -> pd.DataFrame:
 
 
 def descritivas_por_classe(base: pd.DataFrame) -> pd.DataFrame:
-    """Média, desvio, mediana, mínimo e máximo de cada feature em cada classe."""
+    """Média, desvio, mediana, mínimo, máximo e d de Cohen de cada feature."""
     linhas = []
     for feature in FEATURES:
         sem = base.loc[base[ALVO] == 0, feature]
         com = base.loc[base[ALVO] == 1, feature]
+        variancia_conjunta = ((len(sem) - 1) * sem.var() + (len(com) - 1) * com.var()) / (
+            len(sem) + len(com) - 2
+        )
         linhas.append(
             {
                 "variavel": feature,
@@ -38,6 +42,7 @@ def descritivas_por_classe(base: pd.DataFrame) -> pd.DataFrame:
                 "minimo": base[feature].min(),
                 "maximo": base[feature].max(),
                 "diferenca_relativa": (com.mean() - sem.mean()) / abs(sem.mean()),
+                "cohen_d": (com.mean() - sem.mean()) / np.sqrt(variancia_conjunta),
             }
         )
     return pd.DataFrame(linhas).set_index("variavel")

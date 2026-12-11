@@ -22,6 +22,7 @@ from .modelo import (
     ablacao,
     coeficientes,
     comparar_C,
+    comparar_conjuntos,
     comparar_modelos,
     criar_modelo_padronizado,
     erros_por_resultado,
@@ -96,6 +97,7 @@ def gerar_relatorio(
     modelos = comparar_modelos(base)
     ajuste_C = comparar_C(base)
     ablacao_base = ablacao(base)
+    conjuntos = comparar_conjuntos(base)
     tabela_coeficientes = coeficientes(base)
     erros = erros_por_resultado(base, probabilidade, limiar)
 
@@ -217,7 +219,15 @@ def gerar_relatorio(
     )
     adicionar(
         _tabela(
-            ["Variável", "Média sem", "Média com", "Desvio sem", "Desvio com", "Diferença"],
+            [
+                "Variável",
+                "Média sem",
+                "Média com",
+                "Desvio sem",
+                "Desvio com",
+                "Diferença",
+                "d de Cohen",
+            ],
             [
                 [
                     _legivel(indice),
@@ -226,6 +236,7 @@ def gerar_relatorio(
                     _fixo(float(linha["desvio_sem"]), 3),
                     _fixo(float(linha["desvio_com"]), 3),
                     f"{linha['diferenca_relativa']:+.1%}".replace(".", ","),
+                    _fixo(float(linha["cohen_d"]), 2),
                 ]
                 for indice, linha in descritivas.iterrows()
             ],
@@ -234,7 +245,9 @@ def gerar_relatorio(
     adicionar(
         "\nAs distribuições têm caudas longas: a assimetria do perfil chega a valores "
         "altos e a média da curva DM-SNR é muito assimétrica. Isso motiva a transformação "
-        "Yeo-Johnson antes da regressão, em vez de usar as variáveis cruas.\n"
+        "Yeo-Johnson antes da regressão, em vez de usar as variáveis cruas. Com 17.898 "
+        "linhas, qualquer teste de hipótese rejeita a igualdade; por isso a tabela traz o "
+        "**d de Cohen**, que mede a magnitude da diferença, não só a significância.\n"
     )
     adicionar(
         _tabela(
@@ -343,6 +356,31 @@ def gerar_relatorio(
                     f"{linha['delta_ap']:+.3f}".replace(".", ","),
                 ]
                 for indice, linha in ablacao_base.iterrows()
+            ],
+        )
+    )
+
+    adicionar("\n### Modelo parcimonioso\n")
+    adicionar(
+        "A pergunta prática é quantas variáveis valem o custo de medir. A tabela mostra "
+        "que quatro features reproduzem o modelo completo; uma única variável já chega "
+        "perto. O modelo entregue mantém as oito para respeitar o enunciado e evitar "
+        "seleção post-hoc, mas a alternativa parcimoniosa é registrada.\n"
+    )
+    adicionar(
+        _tabela(
+            ["Conjunto", "Features", "ROC-AUC", "Δ ROC-AUC", "PR-AUC", "Δ PR-AUC", "Brier"],
+            [
+                [
+                    str(indice),
+                    _num(float(linha["n_features"])),
+                    _fixo(float(linha["roc_auc"])),
+                    f"{linha['delta_auc']:+.4f}".replace(".", ","),
+                    _fixo(float(linha["pr_auc"])),
+                    f"{linha['delta_ap']:+.4f}".replace(".", ","),
+                    _fixo(float(linha["brier"])),
+                ]
+                for indice, linha in conjuntos.iterrows()
             ],
         )
     )

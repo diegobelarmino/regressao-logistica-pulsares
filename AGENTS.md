@@ -28,6 +28,8 @@ ruff format --check .
 - **Reportar incerteza.** Bootstrap e validação aninhada do limiar.
 - **Coeficientes são condicionais.** Multicolinearidade faz o sinal diferir da
   correlação marginal; mostre as duas colunas.
+- **Use tamanho de efeito, não só p-valor.** Com 17.898 linhas, qualquer teste
+  rejeita a igualdade; o d de Cohen mostra a magnitude.
 - **Nenhum número à mão no relatório.** Tudo vem de `src/regressao_logistica_pulsares/`.
 - **A base é a oficial do desafio** (`data/raw/pulsar.csv`); não gerar dados.
 - **Aviso educacional explícito** no README, relatório, model card e CLI.
@@ -47,6 +49,7 @@ src/regressao_logistica_pulsares/modelo.py      logística, validação e ablaç
 src/regressao_logistica_pulsares/graficos.py    figuras (Agg somente na geração)
 src/regressao_logistica_pulsares/relatorio.py   Markdown
 src/regressao_logistica_pulsares/cli.py         argparse
+docs/auditoria-referencia.md                    comparação com a solução oficial
 ```
 
 ## Armadilhas conhecidas

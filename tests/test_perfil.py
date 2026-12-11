@@ -27,7 +27,7 @@ class TestDescritivas:
         tabela = descritivas_por_classe(base)
 
         assert len(tabela) == 8
-        assert {"media_sem", "media_com", "diferenca_relativa"} <= set(tabela.columns)
+        assert {"media_sem", "media_com", "diferenca_relativa", "cohen_d"} <= set(tabela.columns)
 
     def test_curtose_e_a_mais_associada(self, base):
         tabela = descritivas_por_classe(base)
@@ -37,6 +37,7 @@ class TestDescritivas:
             > tabela.loc["kurtosis_profile", "media_sem"]
         )
         assert tabela.loc["kurtosis_profile", "diferenca_relativa"] > 1
+        assert tabela.loc["kurtosis_profile", "cohen_d"] > 1
 
 
 class TestCorrelacoes:

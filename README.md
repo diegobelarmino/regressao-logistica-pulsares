@@ -76,7 +76,16 @@ recorte.
 
 A referência tem um erro factual: o código escolhe o limiar por **máximo F1**,
 mas o texto e o gráfico chamam o ponto de “maior precisão”. Também não reporta
-sensibilidade, especificidade, incerteza ou calibração.
+sensibilidade, especificidade, incerteza ou calibração. A auditoria completa está
+em [`docs/auditoria-referencia.md`](docs/auditoria-referencia.md).
+
+### Modelo parcimonioso
+
+A ablação mostra redundância: **quatro variáveis** (curtose do perfil, desvio da
+curva DM-SNR, média do perfil e curtose da curva DM-SNR) reproduzem o AUC e o
+PR-AUC das oito. O modelo entregue mantém as oito para respeitar o enunciado e
+evirar seleção post-hoc; a alternativa de quatro variáveis fica registrada no
+relatório.
 
 ## Como rodar
 
@@ -115,7 +124,7 @@ src/regressao_logistica_pulsares/
   relatorio.py    reports/relatorio.md
   persistencia.py modelo.joblib + model_card.json
   cli.py          pulsar resumo | relatorio | prever | treinar
-tests/            87 testes
+tests/            90 testes
 notebooks/        desafio.ipynb executado
 reports/          relatório e figuras
 data/             dataset oficial versionado

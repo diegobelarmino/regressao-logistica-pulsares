@@ -139,6 +139,39 @@ def ablacao(base: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(linhas).set_index("removida")
 
 
+def comparar_conjuntos(base: pd.DataFrame) -> pd.DataFrame:
+    """Compara o modelo completo com versões parcimoniosas."""
+    conjuntos = {
+        "1: curtose do perfil": ["kurtosis_profile"],
+        "2: + desvio da curva DM-SNR": ["kurtosis_profile", "std_dm"],
+        "3: + média do perfil": ["kurtosis_profile", "std_dm", "mean_profile"],
+        "4: + curtose da curva DM-SNR": [
+            "kurtosis_profile",
+            "std_dm",
+            "mean_profile",
+            "kurtosis_dm",
+        ],
+        "8: todas as variáveis": FEATURES,
+    }
+    linhas = []
+    for rotulo, colunas in conjuntos.items():
+        probabilidade = probabilidades_oof(base, colunas)
+        avaliacao = metricas(base["target_class"], probabilidade, 0.5)
+        linhas.append(
+            {
+                "conjunto": rotulo,
+                "n_features": len(colunas),
+                "roc_auc": avaliacao["roc_auc"],
+                "pr_auc": avaliacao["pr_auc"],
+                "brier": avaliacao["brier"],
+            }
+        )
+    tabela = pd.DataFrame(linhas).set_index("conjunto")
+    tabela["delta_auc"] = tabela["roc_auc"] - tabela.loc["8: todas as variáveis", "roc_auc"]
+    tabela["delta_ap"] = tabela["pr_auc"] - tabela.loc["8: todas as variáveis", "pr_auc"]
+    return tabela
+
+
 def treinar_final(base: pd.DataFrame, C: float = C_PADRAO) -> Pipeline:
     """Treina o modelo principal em 100% da base."""
     X, y = matriz(base)

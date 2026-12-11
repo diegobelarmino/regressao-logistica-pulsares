@@ -9,6 +9,7 @@ from regressao_logistica_pulsares.modelo import (
     ablacao,
     coeficientes,
     comparar_C,
+    comparar_conjuntos,
     comparar_modelos,
     criar_modelo,
     criar_modelo_padronizado,
@@ -104,6 +105,22 @@ class TestAblacao:
 
         assert tabela.loc["kurtosis_profile", "delta_ap"] < -0.02
         assert tabela["delta_ap"].idxmin() == "kurtosis_profile"
+
+
+class TestCompararConjuntos:
+    def test_formato(self, base):
+        tabela = comparar_conjuntos(base)
+
+        assert len(tabela) == 5
+        assert {"n_features", "roc_auc", "pr_auc", "delta_ap"} <= set(tabela.columns)
+
+    def test_quatro_features_reproduzem_oito(self, base):
+        tabela = comparar_conjuntos(base)
+        completo = tabela.loc["8: todas as variáveis"]
+        quatro = tabela.loc["4: + curtose da curva DM-SNR"]
+
+        assert abs(float(quatro["roc_auc"]) - float(completo["roc_auc"])) < 0.002
+        assert abs(float(quatro["pr_auc"]) - float(completo["pr_auc"])) < 0.002
 
 
 class TestTreinoFinal:

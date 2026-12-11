@@ -22,6 +22,7 @@ def test_relatorio_tem_as_secoes(relatorio):
         "3. Metodologia",
         "4. Comparação de modelos",
         "Ablação",
+        "Modelo parcimonioso",
         "5. Avaliação",
         "Incerteza e estabilidade",
         "6. Limiar e custo",
@@ -66,6 +67,14 @@ def test_relatorio_quantifica_incerteza(relatorio):
     assert "IC 95%" in texto
     assert "validação aninhada" in texto
     assert "limiares por fold" in texto
+
+
+def test_relatorio_tem_efeito_e_parcimonia(relatorio):
+    _, texto = relatorio
+
+    assert "d de Cohen" in texto
+    assert "quatro features" in texto
+    assert "8: todas as variáveis" in texto
 
 
 def test_relatorio_discute_coeficientes(relatorio):
