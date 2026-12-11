@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "regressao-logistica-pulsares"
+version = "0.1.0"
+description = "Classificação de pulsares com regressão logística, calibração e limiar de decisão"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Diego Belarmino" }]
+dependencies = [
+  "pandas>=2.2",
+  "numpy>=1.26",
+  "matplotlib>=3.9",
+  "scikit-learn==1.9.1",
+  "scipy>=1.13",
+  "joblib>=1.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+notebook = ["nbconvert>=7.16", "ipykernel>=6.29", "nbformat>=5.10"]
+
+[project.scripts]
+pulsar = "regressao_logistica_pulsares.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/diegobelarmino/regressao-logistica-pulsares"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+regressao_logistica_pulsares = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
